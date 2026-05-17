@@ -42,10 +42,15 @@ const BusinessPage: React.FC<BusinessPageProps> = () => {
   const [filteredCategories, setFilteredCategories] = useState<Category[]>([]);
   const [data, setData] = useState<Business[]>([]);
 
-  // Search & Pagination States
+  // Input States (for form fields)
+  const [nameInput, setNameInput] = useState<string>("");
+  const [categoryInput, setCategoryInput] = useState<string>(""); // Holds the Category ID for the API
+  const [startDateInput, setStartDateInput] = useState<Date | null>(null);
+
+  // Filter States (used for actual search queries)
   const [name, setName] = useState<string>("");
   const [fullName] = useState<string>("");
-  const [category, setCategory] = useState<string>(""); // Holds the Category ID for the API
+  const [category, setCategory] = useState<string>("");
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate] = useState<Date | null>(null);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -166,6 +171,11 @@ const BusinessPage: React.FC<BusinessPageProps> = () => {
   /** --- 5. Event Handlers --- **/
 
   const handleSearchClick = () => {
+    // Apply filters from input values
+    setName(nameInput);
+    setCategory(categoryInput);
+    setStartDate(startDateInput);
+    
     if (currentPage === 1) {
       loadTableData();
     } else {
@@ -334,8 +344,8 @@ const BusinessPage: React.FC<BusinessPageProps> = () => {
           <input
             type="text"
             placeholder="Search name..."
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={nameInput}
+            onChange={(e) => setNameInput(e.target.value)}
             className="px-3 py-2 border border-gray-200 rounded text-sm focus:ring-2 focus:ring-blue-500 outline-none"
           />
         </div>
@@ -356,7 +366,7 @@ const BusinessPage: React.FC<BusinessPageProps> = () => {
 
               // 👈 FIX 1: If the user types to change the search, clear the hidden category ID
               // so we don't accidentally send an old/stale ID to the backend.
-              setCategory("");
+              setCategoryInput("");
             }}
             onFocus={() => setIsCategoryDropdownOpen(true)}
             onBlur={() =>
@@ -374,7 +384,7 @@ const BusinessPage: React.FC<BusinessPageProps> = () => {
                   className="w-full text-left px-3 py-2 text-sm hover:bg-blue-50 focus:bg-blue-50 focus:outline-none text-gray-700 transition-colors"
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    setCategory("");
+                    setCategoryInput("");
                     setCategorySearchTerm("");
                     setIsCategoryDropdownOpen(false);
                   }}
@@ -395,13 +405,13 @@ const BusinessPage: React.FC<BusinessPageProps> = () => {
                     <button
                       type="button"
                       className={`w-full text-left px-3 py-2 text-sm focus:outline-none transition-colors ${
-                        category === catValue
+                        categoryInput === catValue
                           ? "bg-blue-100 text-blue-700 font-semibold"
                           : "text-gray-700 hover:bg-blue-50 focus:bg-blue-50"
                       }`}
                       onMouseDown={(e) => {
                         e.preventDefault();
-                        setCategory(catValue); // Sends correct ID or Name to API
+                        setCategoryInput(catValue); // Sends correct ID or Name to API
                         setCategorySearchTerm(displayString); // Updates the text input
                         setIsCategoryDropdownOpen(false);
                       }}
@@ -425,8 +435,8 @@ const BusinessPage: React.FC<BusinessPageProps> = () => {
         <div className="flex flex-col">
           <label className="text-xs font-bold text-gray-500 ">START DATE</label>
           <DatePicker
-            selected={startDate}
-            onChange={(date: Date | null) => setStartDate(date)}
+            selected={startDateInput}
+            onChange={(date: Date | null) => setStartDateInput(date)}
             dateFormat="yyyy-MM-dd"
             placeholderText="Pick date"
             className="px-3 py-2 border border-gray-200 rounded text-sm outline-none"
